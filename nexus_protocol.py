@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 NEXUS/1.0 - Networked EXchange and Update Service
 =================================================
@@ -49,7 +48,6 @@ import struct
 import zlib
 from dataclasses import dataclass, field
 
-# ---------------------------------------------------------------- ค่าคงที่
 
 PROTO_NAME = "NEXUS"
 PROTO_VERSION = 1
@@ -60,7 +58,6 @@ MAGIC = b"NX"
 DEFAULT_TCP_PORT = 52001        # ช่องทางหลัก - บริการทั้งหมดวิ่งบน TCP
 DEFAULT_UDP_PORT = 52002        # ช่องทางรอง  - ใช้ค้นหา server ใน LAN (UDP)
 
-# --- ชนิดของ frame -------------------------------------------------------
 T_REQUEST = 0x01                # client -> server   ขอให้ทำอะไรบางอย่าง
 T_RESPONSE = 0x02               # server -> client   ผลลัพธ์ของคำขอ
 T_EVENT = 0x03                  # server -> client   แจ้งเตือนแบบ push
@@ -75,14 +72,12 @@ TYPE_NAMES = {
     T_PONG: "PONG",
 }
 
-# --- flag bits -----------------------------------------------------------
 F_COMPRESSED = 0x01             # payload ถูกบีบอัดด้วย zlib
 F_MORE = 0x02                   # ยังมี frame ต่อของคำขอเดิม (streaming)
 F_END = 0x04                    # frame สุดท้ายของ stream
 
 FLAG_NAMES = [(F_COMPRESSED, "COMPRESSED"), (F_MORE, "MORE"), (F_END, "END")]
 
-# --- ขีดจำกัด (ป้องกัน DoS / buffer โต) ----------------------------------
 MAX_HEADER = 8 * 1024             # header block ยาวสุด 8 KiB
 MAX_PAYLOAD = 1024 * 1024         # payload ต่อ 1 frame ยาวสุด 1 MiB
 CHUNK_SIZE = 128 * 1024           # ขนาด chunk ที่ใช้ตอนส่งไฟล์
@@ -92,7 +87,6 @@ COMPRESS_THRESHOLD = 512          # payload เล็กกว่านี้ไ
 FRAME_HEADER = struct.Struct("!2sBBBIHI")   # = 15 ไบต์พอดี
 FRAME_HEADER_SIZE = FRAME_HEADER.size
 
-# ---------------------------------------------------------------- METHODS
 
 METHODS = (
     "HELLO",    # เริ่มต้นเจรจา capability + version
@@ -110,7 +104,6 @@ METHODS = (
     "BYE",      # ปิดการเชื่อมต่ออย่างสุภาพ
 )
 
-# ---------------------------------------------------------- STATUS  CODES
 # แบ่งเป็น 5 คลาสเหมือน HTTP เพื่อให้ client ตัดสินใจได้จากหลักร้อย
 STATUS_PHRASES = {
     # 1xx - Informational : รับทราบแล้ว แต่ยังไม่จบ
@@ -156,8 +149,6 @@ def status_class(code: int) -> str:
             4: "Client Error", 5: "Server Error"}.get(code // 100, "Unknown")
 
 
-# --------------------------------------------------------------- EXCEPTION
-
 class NexusError(Exception):
     """
     ข้อผิดพลาดระดับโปรโตคอล ที่แปลงเป็น status code ได้ทันที
@@ -180,8 +171,6 @@ class ConnectionClosed(Exception):
     """อีกฝั่งปิด TCP connection ไปแล้ว"""
 
 
-# ------------------------------------------------------------------ FRAME
-
 @dataclass
 class Frame:
     """หนึ่ง message ของโปรโตคอล NEXUS"""
@@ -193,7 +182,6 @@ class Frame:
     req_id: int = 0
     flags: int = 0
 
-    # ---------- ตัวช่วยสร้าง frame แต่ละชนิด ----------
     @staticmethod
     def request(method: str, target: str = "*", headers: dict | None = None,
                 payload: bytes = b"", req_id: int = 0, flags: int = 0) -> "Frame":
@@ -211,7 +199,6 @@ class Frame:
         return Frame(T_EVENT, f"EVENT {name} {PROTO_ID}",
                      dict(headers or {}), payload, 0, 0)
 
-    # ---------- อ่านค่าจาก start-line ----------
     @property
     def method(self) -> str:
         return self.start_line.split(" ", 1)[0].upper()
@@ -239,7 +226,6 @@ class Frame:
         parts = self.start_line.split(" ")
         return parts[1] if len(parts) > 1 else ""
 
-    # ---------- header helper (ไม่สนตัวพิมพ์เล็ก/ใหญ่) ----------
     def get(self, key: str, default=None):
         lk = key.lower()
         for k, v in self.headers.items():
@@ -256,7 +242,6 @@ class Frame:
     def text(self) -> str:
         return self.payload.decode("utf-8", errors="replace")
 
-    # ---------- แสดงผลสวย ๆ ตอน demo ----------
     def flag_str(self) -> str:
         names = [n for bit, n in FLAG_NAMES if self.flags & bit]
         return "|".join(names) if names else "-"
@@ -279,8 +264,6 @@ class Frame:
                 lines.append(f"    | <binary {len(self.payload)} bytes>")
         return "\n".join(lines)
 
-
-# --------------------------------------------------------- ENCODE / DECODE
 
 def encode(frame: Frame, allow_compress: bool = False) -> bytes:
     """แปลง Frame -> bytes พร้อมส่งลง socket"""
@@ -357,8 +340,6 @@ def decode(fixed: bytes, head_block: bytes, payload: bytes) -> Frame:
     return Frame(ftype, start_line, headers, payload, req_id, flags)
 
 
-# ------------------------------------------------------------ SOCKET  I/O
-
 def recv_exact(sock, n: int) -> bytes:
     """อ่านให้ครบ n ไบต์ - จำเป็นมากเพราะ TCP เป็น stream ไม่ใช่ message"""
     buf = bytearray()
@@ -400,8 +381,6 @@ def send_frame(sock, frame: Frame, lock=None, allow_compress: bool = False) -> i
     return len(data)
 
 
-# ------------------------------------------------------------ CRYPTO  UTIL
-
 def secret_of(password: str) -> bytes:
     """
     shared secret = SHA-256(password)
@@ -424,8 +403,6 @@ def verify_proof(secret: bytes, nonce: str, user: str, proof: str) -> bool:
 def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
-
-# ----------------------------------------------------------------- DISPLAY
 
 def hexdump(data: bytes, limit: int = 64) -> str:
     """hexdump สั้น ๆ ไว้โชว์ตอน demo ว่า frame จริง ๆ หน้าตาเป็นไบต์แบบไหน"""

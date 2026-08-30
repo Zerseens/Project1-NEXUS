@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 ตัวช่วยแสดงผลบนหน้าจอ (console) ให้อ่านง่ายตอน demo
 - เปิด ANSI escape sequence บน Windows เพื่อให้แสดงสีได้

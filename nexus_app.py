@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 NEXUS Desk - แอปพลิเคชันหน้าจอกราฟิกที่พูดโปรโตคอล NEXUS/1.0
 =============================================================
@@ -44,10 +43,8 @@ import time
 import traceback
 
 
-# ---------------------------------------------------------------------------
 # ถ้าถูกเปิดด้วย pythonw.exe จะไม่มี stdout ให้ print ลง โมดูลที่เรียก print()
 # จะพังทันที จึงต้องรองท่อเปล่าไว้ก่อน import อย่างอื่น
-# ---------------------------------------------------------------------------
 class _NullIO:
     def write(self, *_a, **_k): return 0
     def flush(self): pass
@@ -66,8 +63,6 @@ from tkinter import ttk, filedialog, messagebox                 # noqa: E402
 import nexus_protocol as P                                      # noqa: E402
 import nexus_client as NC                                       # noqa: E402
 
-
-# ============================================================ ชุดสีของหน้าจอ
 
 BG      = "#0f1420"     # พื้นหลังหลัก
 PANEL   = "#161d2b"     # พื้นของแผง
@@ -99,8 +94,6 @@ def pick_font(candidates, size, weight="normal"):
         pass
     return ("TkDefaultFont", size, weight)
 
-
-# ================================================== ชั้นที่ 1: client ของ GUI
 
 class GuiClient(NC.NexusClient):
     """
@@ -135,8 +128,6 @@ class GuiClient(NC.NexusClient):
         self._record(frame, "IN")
         return frame
 
-
-# ======================================================== ชั้นที่ 2: หน้าจอ
 
 class NexusApp(tk.Tk):
 
@@ -182,7 +173,6 @@ class NexusApp(tk.Tk):
         if args.password:
             self.var_pass.set(args.password)
 
-    # ------------------------------------------------------------- สไตล์
 
     def _build_style(self):
         st = ttk.Style(self)
@@ -237,7 +227,6 @@ class NexusApp(tk.Tk):
         st.configure("TPanedwindow", background=BG)
         st.configure("Sash", sashthickness=6)
 
-    # ------------------------------------------------------- แถบบนสุด
 
     def _build_topbar(self):
         bar = tk.Frame(self, bg=BG)
@@ -276,7 +265,6 @@ class NexusApp(tk.Tk):
                                    command=self.do_connect)
         self.btn_conn.pack(side="left", padx=(10, 0))
 
-    # ---------------------------------------------------------- ตัวหน้าจอ
 
     def _build_body(self):
         self.vpane = ttk.Panedwindow(self, orient="vertical")
@@ -289,7 +277,6 @@ class NexusApp(tk.Tk):
         self._build_center(top)
         self._build_right(top)
 
-    # ----- คอลัมน์ซ้าย : ห้อง + สมาชิก
 
     def _build_left(self, parent):
         wrap = ttk.Frame(parent, padding=8)
@@ -332,7 +319,6 @@ class NexusApp(tk.Tk):
         self.btn_leave = ttk.Button(row, text="ออก (LEAVE)", command=self.do_leave)
         self.btn_leave.pack(side="left", expand=True, fill="x", padx=(3, 0))
 
-    # ----- คอลัมน์กลาง : บทสนทนา
 
     def _build_center(self, parent):
         wrap = ttk.Frame(parent, padding=8)
@@ -369,7 +355,6 @@ class NexusApp(tk.Tk):
                                   command=self.do_say)
         self.btn_say.pack(side="left", padx=(6, 0))
 
-    # ----- คอลัมน์ขวา : ไฟล์ + สถิติ
 
     def _build_right(self, parent):
         nb = ttk.Notebook(parent)
@@ -434,7 +419,6 @@ class NexusApp(tk.Tk):
                                 padx=8, pady=6, state="disabled", wrap="none")
         self.txt_stat.pack(fill="both", expand=True, pady=(6, 0))
 
-    # ------------------------------------------------- แผงตรวจ frame ด้านล่าง
 
     def _build_inspector(self):
         wrap = ttk.Frame(self.vpane, padding=8)
@@ -503,7 +487,6 @@ class NexusApp(tk.Tk):
         self.lb_counters = tk.Label(bar, text="", bg=BG, fg="#5c6b85", font=self.f_mono)
         self.lb_counters.pack(side="right")
 
-    # =================================================== ตัวช่วยฝั่งหน้าจอ
 
     def say_status(self, text, color=MUTED):
         self.lb_status.configure(text=text, fg=color)
@@ -549,7 +532,6 @@ class NexusApp(tk.Tk):
         for rec in self.transcript.get(self.current_room, []):
             self._draw_line(rec)
 
-    # ------------------------------------------------- งานเบื้องหลัง + คิว
 
     def run_bg(self, fn, *a, **kw):
         """สั่งงานที่ต้องคุยกับ socket ในเธรดแยก ห้ามแตะ widget ในนั้นเด็ดขาด"""
@@ -660,7 +642,6 @@ class NexusApp(tk.Tk):
             self.joined.discard(msg[1])
             self._mark_rooms()
 
-    # ---------------------------------------------------- แผงตรวจ frame
 
     def _add_frame(self, direction, frame: P.Frame):
         tname = P.TYPE_NAMES.get(frame.ftype, "?")
@@ -720,7 +701,6 @@ class NexusApp(tk.Tk):
         self.txt_raw.delete("1.0", "end")
         self.txt_raw.configure(state="disabled")
 
-    # ------------------------------------------------------- EVENT ที่ push มา
 
     def _on_event(self, frame: P.Frame):
         """EVENT ทุกตัวใช้ REQ_ID = 0 จึงแยกออกจากคำตอบของคำขอได้ชัดเจน"""
@@ -760,7 +740,6 @@ class NexusApp(tk.Tk):
             self.ui_q.put(("disconnected",))
             self.say_status("การเชื่อมต่อหลุด", RED)
 
-    # =========================================================== การกระทำ
 
     def do_discover(self):
         def work():
@@ -836,7 +815,6 @@ class NexusApp(tk.Tk):
         self.ui_q.put(("disconnected",))
         self.ui_q.put(("status", "ตัดการเชื่อมต่อแล้ว", MUTED))
 
-    # ----- ห้อง
 
     def do_rooms(self):
         if not self._ready():
@@ -932,7 +910,6 @@ class NexusApp(tk.Tk):
             self.tv_who.insert("", "end", text=p.get("user") or "?",
                                values=(p.get("addr", ""),))
 
-    # ----- ข้อความ
 
     def do_say(self):
         room = self.current_room
@@ -953,7 +930,6 @@ class NexusApp(tk.Tk):
                                f"— {res.get('Detail','')}"))
         self.run_bg(work)
 
-    # ----- ไฟล์
 
     def do_list(self):
         room = self.current_room
@@ -1097,7 +1073,6 @@ class NexusApp(tk.Tk):
             self.do_list()
         self.run_bg(work)
 
-    # ----- สถิติ
 
     def do_stat(self):
         if not self._ready():
@@ -1108,7 +1083,6 @@ class NexusApp(tk.Tk):
             self.ui_q.put(("stat", res.text()))
         self.run_bg(work)
 
-    # ----- โชว์ multiplexing
 
     def do_mux_demo(self):
         """
@@ -1136,7 +1110,6 @@ class NexusApp(tk.Tk):
                            f"(จับคู่ด้วย REQ_ID {ids[0]}–{ids[-1]})", ACCENT))
         self.run_bg(work)
 
-    # ------------------------------------------------------------- ตัวช่วย
 
     def _ready(self) -> bool:
         if self.client and self.client.alive:
@@ -1153,8 +1126,6 @@ class NexusApp(tk.Tk):
             self.client.close()
         self.destroy()
 
-
-# ==================================================================== MAIN
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="NEXUS Desk — GUI client ของโปรโตคอล NEXUS/1.0")

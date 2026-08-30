@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 NEXUS/1.0 Client
 ================
@@ -37,8 +36,6 @@ from nexus_console import C, banner, code_color, log, paint, setup
 CLIENT_CAPS = "zlib,chunked,range,events,auth-hmac"
 
 
-# =========================================================== ชั้นที่ 1: LIB
-
 class NexusClient:
     """ไลบรารีฝั่ง client ของโปรโตคอล NEXUS"""
 
@@ -64,7 +61,6 @@ class NexusClient:
         self.rooms: set[str] = set()
         self.counters = {"sent": 0, "recv": 0, "events": 0}
 
-    # ------------------------------------------------------------ helper
 
     def _new_id(self) -> int:
         with self._id_lock:
@@ -106,7 +102,6 @@ class NexusClient:
             for line in frame.pretty().splitlines()[1:]:
                 print(paint(line, C.GREY), flush=True)
 
-    # ------------------------------------------------------------ connect
 
     def connect(self, timeout: float = 8.0) -> None:
         self.sock = socket.create_connection((self.host, self.port), timeout)
@@ -125,7 +120,6 @@ class NexusClient:
                 pass
             self.sock = None
 
-    # -------------------------------------------------------- reader loop
 
     def _read_loop(self) -> None:
         """
@@ -163,7 +157,6 @@ class NexusClient:
             self.alive = False
             self.events.put(P.Frame.event("DISCONNECTED", {"Reason": "link closed"}))
 
-    # ------------------------------------------------------- ส่ง / รับ frame
 
     def send(self, frame: P.Frame) -> None:
         if not self.alive or self.sock is None:
@@ -206,7 +199,6 @@ class NexusClient:
         finally:
             self.done(req_id)
 
-    # ------------------------------------------------ ขั้นตอนเปิดการเชื่อมต่อ
 
     def hello(self) -> P.Frame:
         res = self.call("HELLO", "*", {"Proto": P.PROTO_ID,
@@ -235,7 +227,6 @@ class NexusClient:
             self.user = user
         return res2
 
-    # ------------------------------------------------------------ ไฟล์
 
     def upload(self, room: str, path: str, overwrite: bool = False,
                progress=None) -> P.Frame:
@@ -308,8 +299,6 @@ class NexusClient:
             raise TimeoutError("chunk timeout") from None
 
 
-# ===================================================== UDP SERVICE DISCOVERY
-
 def discover(udp_port: int = P.DEFAULT_UDP_PORT, wait: float = 1.5) -> list[dict]:
     """
     ค้นหา NEXUS server ใน LAN ด้วย UDP broadcast
@@ -352,8 +341,6 @@ def discover(udp_port: int = P.DEFAULT_UDP_PORT, wait: float = 1.5) -> list[dict
     return found
 
 
-# ========================================================= ชั้นที่ 2: SHELL
-
 HELP = """
 คำสั่งที่ใช้ได้
   discover               ค้นหา server ใน LAN ด้วย UDP broadcast
@@ -384,7 +371,6 @@ class NexusShell:
         self.args = args
         self.running = True
 
-    # ---------------------------------------------------- แสดง EVENT ที่ push มา
 
     def event_pump(self) -> None:
         while self.running:
@@ -420,7 +406,6 @@ class NexusShell:
             else:
                 print(f"\n{tag} {ev.headers}", flush=True)
 
-    # ---------------------------------------------------------- run command
 
     def run(self, line: str) -> None:
         parts = line.strip().split()
@@ -582,7 +567,6 @@ class NexusShell:
         else:
             log(f"ไม่รู้จักคำสั่ง {cmd!r} (พิมพ์ help)", C.YELLOW)
 
-    # ---------------------------------------------------------------- loop
 
     def interactive(self) -> None:
         print(HELP)
@@ -600,8 +584,6 @@ class NexusShell:
                 log(f"ผิดพลาด: {err!r}", C.RED)
         self.running = False
 
-
-# --------------------------------------------------------------------- CLI
 
 def main() -> int:
     setup()

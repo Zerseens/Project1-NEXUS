@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 NEXUS/1.0 Server
 ================
@@ -29,7 +28,6 @@ import time
 import nexus_protocol as P
 from nexus_console import C, banner, code_color, log, paint, setup
 
-# ------------------------------------------------------------------ CONFIG
 
 PING_INTERVAL = 20.0        # วินาที - ส่ง PING ทุก ๆ เท่านี้
 IDLE_TIMEOUT = 90.0         # วินาที - ไม่มี traffic เกินนี้ถือว่าตายแล้ว
@@ -46,8 +44,6 @@ DEFAULT_USERS = {           # ใช้สร้าง users.json ครั้�
 
 ROOM_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789-_")
 
-
-# ------------------------------------------------------------- TOKEN BUCKET
 
 class TokenBucket:
     """จำกัดอัตราคำขอต่อ 1 connection - ถ้าเกินจะตอบ 429 Too Many Requests"""
@@ -70,8 +66,6 @@ class TokenBucket:
     def retry_after(self) -> float:
         return round(max(0.0, (1.0 - self.tokens) / self.refill), 2)
 
-
-# ----------------------------------------------------------------- SESSION
 
 class Session:
     """สถานะของ client 1 คนที่ต่อเข้ามา (1 TCP connection)"""
@@ -117,8 +111,6 @@ class Session:
         self.frames_out += 1
 
 
-# ------------------------------------------------------------------ SERVER
-
 class NexusServer:
 
     def __init__(self, args):
@@ -147,7 +139,6 @@ class NexusServer:
         for name in ("#general", "#project", "#files"):
             self._ensure_room(name)
 
-    # ------------------------------------------------------------ ผู้ใช้
 
     def _load_users(self) -> None:
         path = self.args.users
@@ -164,7 +155,6 @@ class NexusServer:
         self.users = {u: bytes.fromhex(v["password_sha256"]) for u, v in raw.items()}
         self.roles = {u: v.get("role", "user") for u, v in raw.items()}
 
-    # -------------------------------------------------------------- ห้อง
 
     def _room_dir(self, room: str) -> str:
         return os.path.join(self.root, "rooms", room.lstrip("#"))
@@ -201,7 +191,6 @@ class NexusServer:
         with open(self._index_path(room), "w", encoding="utf-8") as fh:
             json.dump(index, fh, indent=2, ensure_ascii=False)
 
-    # ------------------------------------------------------------- LOG
 
     def slog(self, sess: Session | None, direction: str, frame: P.Frame,
              extra: str = "") -> None:
@@ -227,7 +216,6 @@ class NexusServer:
             for line in frame.pretty().splitlines()[1:]:
                 print(paint(line, C.GREY), flush=True)
 
-    # ----------------------------------------------------------- ส่ง frame
 
     def reply(self, sess: Session, req: P.Frame, code: int,
               headers: dict | None = None, payload: bytes = b"",
@@ -256,9 +244,7 @@ class NexusServer:
         if targets:
             self.slog(None, "out", frame, extra=paint(f"-> {len(targets)} member(s)", C.GREY))
 
-    # =====================================================================
     #  ตัวจัดการคำสั่ง (handler) แต่ละ method
-    # =====================================================================
 
     def h_hello(self, sess: Session, req: P.Frame) -> None:
         client_proto = req.get("Proto", P.PROTO_ID)
@@ -283,7 +269,6 @@ class NexusServer:
         user = (req.get("User", "") or "").strip()
         proof = req.get("Proof")
 
-        # ---- ขั้นที่ 1: ยังไม่ส่งคำตอบมา -> ออก challenge (nonce) ให้
         if proof is None:
             if user not in self.users:
                 # ยังคงออก nonce ให้แม้ไม่มี user จริง เพื่อไม่ให้เดาชื่อผู้ใช้ได้
@@ -295,7 +280,6 @@ class NexusServer:
                                         "Expires-In": str(int(CHALLENGE_TTL))})
             return
 
-        # ---- ขั้นที่ 2: ตรวจคำตอบ
         if not sess.nonce:
             raise P.NexusError(400, "no challenge in progress")
         if time.monotonic() - sess.nonce_time > CHALLENGE_TTL:
@@ -406,7 +390,6 @@ class NexusServer:
                                     "Room": room, "Count": str(len(items))},
                    json.dumps(items, ensure_ascii=False).encode("utf-8"))
 
-    # -------------------------------------------------- PUT (อัปโหลดไฟล์)
 
     def h_put(self, sess: Session, req: P.Frame) -> None:
         """
@@ -483,7 +466,6 @@ class NexusServer:
                        {"User": sess.user, "Name": name, "Length": str(len(data))},
                        exclude=sess.sid)
 
-    # -------------------------------------------------- GET (ดาวน์โหลดไฟล์)
 
     def h_get(self, sess: Session, req: P.Frame) -> None:
         room = req.target
@@ -598,7 +580,6 @@ class NexusServer:
     }
     PUBLIC = {"HELLO", "AUTH", "BYE"}       # method ที่ยังไม่ต้อง login ก็เรียกได้
 
-    # -------------------------------------------------------------- ROUTER
 
     def dispatch(self, sess: Session, req: P.Frame) -> None:
         method = req.method
@@ -623,7 +604,6 @@ class NexusServer:
 
         handler(self, sess, req)
 
-    # -------------------------------------------------- 1 thread ต่อ 1 client
 
     def handle_client(self, sock: socket.socket, addr) -> None:
         sess = Session(sock, addr)
@@ -726,7 +706,6 @@ class NexusServer:
     def _room_usage(self, room: str) -> int:
         return sum(m.get("size", 0) for m in self._read_index(room).values())
 
-    # ------------------------------------------------- UDP DISCOVERY (ข้อดี UDP)
 
     def udp_discovery_loop(self) -> None:
         """
@@ -769,7 +748,6 @@ class NexusServer:
                 pass
         sock.close()
 
-    # --------------------------------------------------------- KEEPALIVE
 
     def keepalive_loop(self) -> None:
         while self.running:
@@ -790,7 +768,6 @@ class NexusServer:
                 except OSError:
                     pass
 
-    # -------------------------------------------------------------- MAIN
 
     def serve(self) -> None:
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -834,8 +811,6 @@ class NexusServer:
         finally:
             srv.close()
 
-
-# --------------------------------------------------------------------- CLI
 
 def main() -> int:
     setup()

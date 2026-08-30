@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Unit test ของชั้น framing (ไม่ต้องเปิด server ก็รันได้)
     python -m unittest test_protocol -v

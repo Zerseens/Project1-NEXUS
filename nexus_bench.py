@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 NEXUS/1.0 Concurrency Benchmark
 ===============================
@@ -50,9 +49,7 @@ def head(title: str) -> None:
     line()
 
 
-# =========================================================================
 #  A) หลาย connection พร้อมกัน
-# =========================================================================
 
 def worker_session(idx: int, results: list, errors: list, barrier: threading.Barrier):
     """1 thread = 1 client เต็มรูปแบบ: connect -> auth -> ทำงาน -> ปิด"""
@@ -128,9 +125,7 @@ def test_concurrent_connections(n: int) -> dict:
             "rps": round(reqs / wall, 1) if wall else 0}
 
 
-# =========================================================================
 #  B) Event fan-out - server push ไปหาสมาชิกทุกคนในห้อง
-# =========================================================================
 
 def test_event_fanout(n: int) -> dict:
     head(f"[B] Event fan-out  —  1 คนพูด, สมาชิกอีก {n - 1} คนต้องได้รับ EVENT")
@@ -184,9 +179,7 @@ def test_event_fanout(n: int) -> dict:
             c.close()
 
 
-# =========================================================================
 #  C) Multiplexing vs Sequential บน 1 connection
-# =========================================================================
 
 class LatencyProxy:
     """
@@ -282,14 +275,12 @@ def _measure_mux(host: str, port: int, k: int) -> tuple[float, float, bool]:
 def test_multiplexing(k: int, rtt_ms: float = 20.0) -> dict:
     head(f"[C] Multiplexing  —  ยิง {k} คำขอบน 1 connection แบบพร้อมกัน เทียบกับรอทีละอัน")
 
-    # ---- รอบที่ 1: ต่อตรงบน loopback (RTT ~ 0)
     seq0, mux0, ok0 = _measure_mux(HOST, PORT, k)
     print(f"  {paint('บน loopback (RTT ~ 0.05 ms)', C.BOLD)}")
     print(f"    รอทีละอัน  ({k} round-trips)  : {seq0 * 1000:8.2f} ms")
     print(f"    multiplex  (1 round-trip)   : {mux0 * 1000:8.2f} ms")
     print(paint("    -> RTT แทบไม่มี ประโยชน์ของ multiplexing จึงยังไม่ปรากฏ", C.GREY))
 
-    # ---- รอบที่ 2: ผ่านตัวจำลองความหน่วงของเครือข่ายจริง
     proxy = LatencyProxy(HOST, PORT, rtt_ms / 2000.0)
     try:
         time.sleep(0.2)
@@ -320,8 +311,6 @@ def test_multiplexing(k: int, rtt_ms: float = 20.0) -> dict:
                     "gain_pct": round(gain, 1)},
             "ok": ok0 and ok1}
 
-
-# =========================================================================
 
 def server_stats() -> dict:
     cli = NexusClient(HOST, PORT, quiet=True)

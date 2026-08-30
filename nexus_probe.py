@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 NEXUS/1.0 Protocol Probe - ชุดทดสอบความถูกต้องของโปรโตคอล
 ==========================================================
@@ -33,8 +32,6 @@ PORT = P.DEFAULT_TCP_PORT
 
 RESULTS: list[tuple[str, str, str, bool, str]] = []
 
-
-# ------------------------------------------------------------------ helpers
 
 def record(name: str, expect, got, note: str = "") -> bool:
     """บันทึกผลการทดสอบ 1 ข้อ"""
@@ -82,9 +79,7 @@ def fresh(user: str | None = "alice", password: str = "alice123",
     return cli
 
 
-# =========================================================================
 #  กลุ่มที่ 1 - ความถูกต้องระดับ FRAME (ยิงไบต์ดิบเข้าไปเลย)
-# =========================================================================
 
 def group_framing() -> None:
     print(paint("\n[1] Frame-level validation - ส่งไบต์ที่ผิดรูปแบบเข้าไปตรง ๆ", C.BOLD, C.CYAN))
@@ -126,9 +121,7 @@ def group_framing() -> None:
     record("client ส่ง RESPONSE (ผิดบทบาท)", 400, raw_send(resp))
 
 
-# =========================================================================
 #  กลุ่มที่ 2 - ลำดับขั้นตอนและการยืนยันตัวตน
-# =========================================================================
 
 def group_handshake() -> None:
     print(paint("\n[2] Handshake & Authentication", C.BOLD, C.CYAN))
@@ -178,9 +171,7 @@ def group_handshake() -> None:
     cli.close()
 
 
-# =========================================================================
 #  กลุ่มที่ 3 - การจัดการห้องและข้อความ
-# =========================================================================
 
 def group_rooms() -> None:
     print(paint("\n[3] Rooms & Messaging", C.BOLD, C.CYAN))
@@ -206,9 +197,7 @@ def group_rooms() -> None:
     cli.close()
 
 
-# =========================================================================
 #  กลุ่มที่ 4 - การรับส่งไฟล์
-# =========================================================================
 
 def group_files() -> None:
     print(paint("\n[4] File transfer (chunked + checksum + range)", C.BOLD, C.CYAN))
@@ -304,9 +293,7 @@ def group_files() -> None:
     os.remove(tmp)
 
 
-# =========================================================================
 #  กลุ่มที่ 5 - การป้องกันตัวของ server
-# =========================================================================
 
 def group_limits(check_capacity: bool) -> None:
     print(paint("\n[5] Server protection - rate limit / capacity", C.BOLD, C.CYAN))
@@ -371,9 +358,7 @@ def group_limits(check_capacity: bool) -> None:
         proc.wait(timeout=5)
 
 
-# =========================================================================
 #  กลุ่มที่ 6 - multiplexing และ event push
-# =========================================================================
 
 def group_advanced() -> None:
     print(paint("\n[6] Multiplexing & server push", C.BOLD, C.CYAN))
@@ -427,8 +412,6 @@ def group_advanced() -> None:
     bob.close()
     cli.close()
 
-
-# --------------------------------------------------------------------- MAIN
 
 def main() -> int:
     global HOST, PORT
