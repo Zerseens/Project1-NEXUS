@@ -10,7 +10,7 @@ Kantinant Jongpakpaisal · 6710405265 · 01418351 หมู่ 1
 |---|---|
 | รายงาน | [`รายงาน.pdf`](รายงาน.pdf) |
 | สไลด์ | [`Presentation_Slide.pdf`](Presentation_Slide.pdf) |
-| คลิปนำเสนอ | *(ใส่ลิงก์ตรงนี้)* |
+| คลิปนำเสนอ | https://www.youtube.com/watch?v=XLp8ALWmIMI |
 | Source code | ไฟล์ `.py` และ `.lua` ใน repository นี้ |
 
 ---
