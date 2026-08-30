@@ -1,0 +1,18 @@
+# ข้อมูลที่ server สร้างระหว่างรัน
+server_data/
+server_data_probe/
+server_data_bench/
+server_data_apptest/
+
+# ไฟล์ทดสอบที่สร้างใหม่ได้ตอนเดโม (ดู docs/demo_commands.txt)
+*.bin
+
+# ไฟล์ที่โหลดมาระหว่างซ้อม
+dl_*.pdf
+
+# Python
+__pycache__/
+*.pyc
+
+# เอกสารประกอบ (ไม่ต้องขึ้น GitHub)
+docs/
